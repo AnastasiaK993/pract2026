@@ -1,0 +1,222 @@
+﻿@model create_CRM.Models.Product
+
+@{
+    var master = ViewBag.Master as create_CRM.Models.Master;
+    ViewData["Title"] = Model.Name;
+}
+<style>
+    body {
+        background-color: @ViewBag.BodyBg !important;
+        margin: 0;
+        padding: 0;
+    }
+
+    .shop-public {
+        font-family: '@ViewBag.FontFamily', sans-serif;
+        background-color: @ViewBag.BodyBg;
+        min-height: 100vh;
+        color: @ViewBag.MainText;
+    }
+
+        .shop-public .shop-header {
+            background-color: @ViewBag.HeaderBg;
+            color: @ViewBag.HeaderText;
+            padding: 20px 0;
+        }
+
+            .shop-public .shop-header a {
+                color: @ViewBag.HeaderText;
+                text-decoration: none;
+            }
+
+                .shop-public .shop-header a:hover {
+                    text-decoration: underline;
+                }
+
+            .shop-public .shop-header h1,
+            .shop-public .shop-header h3 {
+                color: @ViewBag.HeaderText;
+            }
+
+        .shop-public .shop-btn {
+            background-color: @ViewBag.ButtonBg;
+            color: @ViewBag.ButtonText;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            display: inline-block;
+            cursor: pointer;
+            transition: filter 0.2s;
+        }
+
+            .shop-public .shop-btn:hover {
+                filter: brightness(0.9);
+                color: @ViewBag.ButtonText;
+            }
+
+        .shop-public .shop-price {
+            color: @ViewBag.PrimaryColor;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .shop-public .shop-footer {
+            background-color: @ViewBag.FooterBg;
+            color: @ViewBag.FooterText;
+            padding: 20px 0;
+            margin-top: 30px;
+        }
+
+            .shop-public .shop-footer p {
+                color: @ViewBag.FooterText;
+            }
+
+            .shop-public .shop-footer small {
+                color: @ViewBag.FooterText;
+            }
+
+            .shop-public .shop-footer a {
+                color: @ViewBag.FooterText;
+            }
+
+        .shop-public .card-custom {
+            background-color: @ViewBag.CardBg;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            color: @ViewBag.MainText;
+        }
+
+            .shop-public .card-custom .text-muted {
+                color: @ViewBag.SecondaryColor !important;
+            }
+
+        .shop-public .text-success {
+            color: #28a745 !important;
+        }
+
+        .shop-public .text-danger {
+            color: #dc3545 !important;
+        }
+
+        .shop-public .badge.bg-secondary {
+            background-color: @ViewBag.SecondaryColor !important;
+        }
+</style>
+
+<div class="shop-public">
+  
+    <div class="shop-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h3>
+                        <a asp-controller="Shop" asp-action="MasterShop" asp-route-masterId="@Model.MasterId">
+                            ← @master?.ShopName
+                        </a>
+                    </h3>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a asp-controller="Cart" asp-action="Index" class="shop-btn">🛒 Корзина</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container py-4">
+        <div class="row">
+            <div class="col-md-6">
+                @if (!string.IsNullOrEmpty(Model.ImagePath))
+                {
+                    <img src="@Model.ImagePath" class="img-fluid rounded" alt="@Model.Name">
+                }
+                else
+                {
+                    <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 400px;">
+                        <span class="text-muted">Нет фото</span>
+                    </div>
+                }
+            </div>
+
+            <div class="col-md-6">
+                <h1>@Model.Name</h1>
+                <p class="text-muted">Мастер: @master?.ShopName</p>
+
+                <div class="mb-3">
+                    <span class="shop-price">@Model.Price.ToString("C")</span>
+                    @if (!string.IsNullOrEmpty(Model.Category))
+                    {
+                        <span class="badge bg-secondary ms-3">@Model.Category</span>
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <strong>Наличие:</strong>
+                    @if (Model.Stock > 0)
+                    {
+                        <span class="text-success">В наличии (@Model.Stock шт.)</span>
+                    }
+                    else
+                    {
+                        <span class="text-danger">Нет в наличии</span>
+                    }
+                </div>
+
+                <div class="mb-4">
+                    <h5>Описание</h5>
+                    <p>@Model.Description</p>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.Materials) || !string.IsNullOrEmpty(Model.Dimensions))
+                {
+                    <div class="mb-4">
+                        <h5>Характеристики</h5>
+                        <table class="table table-sm">
+                            @if (!string.IsNullOrEmpty(Model.Materials))
+                            {
+                                <tr>
+                                    <th style="width: 120px;">Материалы</th>
+                                    <td>@Model.Materials</td>
+                                </tr>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.Dimensions))
+                            {
+                                <tr>
+                                    <th>Габариты</th>
+                                    <td>@Model.Dimensions</td>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+                }
+
+                @if (Model.Stock > 0)
+                {
+                    <form asp-controller="Cart" asp-action="Add" method="post" class="mt-3">
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        <div class="row">
+                            <div class="col-4">
+                                <input type="number" name="quantity" value="1" min="1" max="@Model.Stock" class="form-control" />
+                            </div>
+                            <div class="col-8">
+                                <button type="submit" class="shop-btn btn-lg w-100">🛒 Добавить в корзину</button>
+                            </div>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <button class="btn btn-secondary btn-lg w-100" disabled>Нет в наличии</button>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="shop-footer">
+        <div class="container text-center">
+            <p>© @DateTime.Now.Year @master?.ShopName</p>
+            <p><small>📧 @master?.Email | 📞 @master?.Phone</small></p>
+        </div>
+    </div>
+</div>

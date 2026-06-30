@@ -1,0 +1,52 @@
+﻿@model create_CRM.Models.Product
+
+@{
+    ViewData["Title"] = "Удалить товар";
+}
+
+<div class="container">
+    <h1>Удалить товар</h1>
+    <div class="alert alert-danger">
+        <strong>Внимание!</strong> Вы уверены, что хотите удалить этот товар? Это действие нельзя отменить.
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>@Model.Name</h5>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.ImagePath))
+                    {
+                        <img src="@Model.ImagePath" class="img-fluid mb-3" style="max-height: 200px;">
+                    }
+
+                    <table class="table">
+                        <tr>
+                            <th>Цена</th>
+                            <td>@Model.Price.ToString("C")</td>
+                        </tr>
+                        <tr>
+                            <th>В наличии</th>
+                            <td>@Model.Stock шт.</td>
+                        </tr>
+                        @if (!string.IsNullOrEmpty(Model.Category))
+                        {
+                            <tr>
+                                <th>Категория</th>
+                                <td>@Model.Category</td>
+                            </tr>
+                        }
+                    </table>
+
+                    <form asp-action="Delete">
+                        <input type="hidden" asp-for="Id" />
+                        <button type="submit" class="btn btn-danger">Да, удалить</button>
+                        <a asp-action="Index" class="btn btn-secondary">Нет, отмена</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,38 @@
+﻿@model create_CRM.Models.VerifyCodeViewModel
+
+@{
+    ViewData["Title"] = "Подтверждение кода";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-4">
+            <h1 class="text-center mb-4">Подтверждение кода</h1>
+            <p class="text-muted text-center">Введите код, который был отправлен на ваш email</p>
+
+            <form asp-action="VerifyCode" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" asp-for="Email" />
+
+                <div class="form-group mb-3">
+                    <label asp-for="Code" class="control-label">Код из письма</label>
+                    <input asp-for="Code" class="form-control" placeholder="Введите 6-значный код" maxlength="6" />
+                    <span asp-validation-for="Code" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Подтвердить</button>
+            </form>
+
+            <div class="text-center mt-3">
+                <p>Не пришёл код? <a asp-action="ForgotPassword">Отправить повторно</a></p>
+                <p><a asp-action="Login">Вернуться ко входу</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

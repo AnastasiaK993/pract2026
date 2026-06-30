@@ -1,0 +1,86 @@
+﻿@model List<create_CRM.Models.Order>
+
+@{
+    ViewData["Title"] = "Мои заявки";
+    var statusFilter = ViewBag.StatusFilter as string;
+    var searchString = ViewBag.SearchString as string;
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Мои заявки</h1>
+        <a asp-action="Create" class="btn btn-primary">+ Создать заявку</a>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <form asp-action="Index" method="get" class="d-flex">
+                <input type="text" name="searchString" value="@searchString" class="form-control me-2" placeholder="Поиск по клиенту..." />
+                <button type="submit" class="btn btn-outline-secondary">Поиск</button>
+            </form>
+        </div>
+        <div class="col-md-6 text-end">
+            <div class="btn-group">
+                <a asp-action="Index" class="btn @(string.IsNullOrEmpty(statusFilter) ? "btn-primary" : "btn-outline-secondary")">Все</a>
+                @foreach (var status in ViewBag.Statuses as List<string> ?? new List<string>())
+                {
+                    <a asp-action="Index" asp-route-statusFilter="@status" asp-route-searchString="@searchString"
+                       class="btn @(statusFilter == status ? "btn-primary" : "btn-outline-secondary")">@status</a>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            У вас пока нет заявок.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>№</th>
+                        <th>Дата</th>
+                        <th>Клиент</th>
+                        <th>Сумма</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        <tr>
+                            <td>@order.Id</td>
+                            <td>@order.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                <strong>@order.Customer?.Name</strong><br />
+                                <small class="text-muted">@order.Customer?.Email</small>
+                            </td>
+                            <td>@order.TotalAmount.ToString("C")</td>
+                            <td>
+                                <span class="badge @(order.Status switch
+                                      {
+                                          "Новый" => "bg-primary",
+                                          "В работе" => "bg-warning",
+                                          "Доставлен" => "bg-info",
+                                          "Завершён" => "bg-success",
+                                          _ => "bg-secondary"
+                                      })">@order.Status</span>
+                            </td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-outline-info">Подробнее</a>
+                                <a asp-action="Edit" asp-route-id="@order.Id" class="btn btn-sm btn-outline-warning">Редактировать</a>
+                                <a asp-action="Delete" asp-route-id="@order.Id" class="btn btn-sm btn-outline-danger">Удалить</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

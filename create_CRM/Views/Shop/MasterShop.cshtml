@@ -1,0 +1,261 @@
+﻿@model List<create_CRM.Models.Product>
+
+@{
+    var master = ViewBag.Master as create_CRM.Models.Master;
+    ViewData["Title"] = master?.ShopName ?? "Магазин";
+}
+
+<style>
+    .shop-public {
+        font-family: '@ViewBag.FontFamily', sans-serif;
+        background-color: @ViewBag.BodyBackground;
+        min-height: 100vh;
+        color: @ViewBag.MainText;
+    }
+
+        .shop-public .shop-header {
+            background-image: url('@(string.IsNullOrEmpty(master?.BannerImagePath) ? "" : master.BannerImagePath)');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-color: @ViewBag.HeaderBackground;
+            min-height: 260px;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+            .shop-public .shop-header .overlay {
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.45);
+                z-index: 1;
+            }
+
+            .shop-public .shop-header .header-content {
+                position: relative;
+                z-index: 2;
+                width: 100%;
+            }
+
+            .shop-public .shop-header h1 {
+                color: white;
+                text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+            }
+
+            .shop-public .shop-header .lead {
+                color: rgba(255, 255, 255, 0.92);
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+            }
+
+            .shop-public .shop-header .shop-logo {
+                max-height: 80px;
+                margin-bottom: 10px;
+                filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+            }
+
+        .shop-public .btn-custom {
+            background-color: @ViewBag.ButtonBackground;
+            color: @ViewBag.ButtonTextColor;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 6px;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            transition: filter 0.2s;
+        }
+
+            .shop-public .btn-custom:hover {
+                filter: brightness(0.9);
+                color: @ViewBag.ButtonTextColor;
+            }
+
+        .shop-public .body-section {
+            padding: 20px 0;
+        }
+
+        .shop-public .card-custom {
+            background-color: @ViewBag.CardBackground;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            height: 100%;
+            color: @ViewBag.MainText;
+        }
+
+            .shop-public .card-custom:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            }
+
+            .shop-public .card-custom .card-title {
+                color: @ViewBag.MainText;
+            }
+
+            .shop-public .card-custom .text-muted {
+                color: @ViewBag.SecondaryColor !important;
+            }
+
+        .shop-public .shop-price {
+            color: @ViewBag.PrimaryColor;
+            font-weight: bold;
+            font-size: 1.25rem;
+        }
+
+        .shop-public .shop-footer {
+            background-color: @ViewBag.FooterBackground;
+            color: @ViewBag.FooterTextColor;
+            padding: 20px 0;
+            margin-top: 30px;
+            min-height: @ViewBag.FooterHeight;
+        }
+
+            .shop-public .shop-footer p {
+                color: @ViewBag.FooterTextColor;
+            }
+
+            .shop-public .shop-footer a {
+                color: @ViewBag.FooterTextColor;
+                text-decoration: none;
+            }
+
+                .shop-public .shop-footer a:hover {
+                    text-decoration: underline;
+                }
+
+        .shop-public .alert-info {
+            background-color: @ViewBag.CardBackground;
+            border-color: @ViewBag.PrimaryColor;
+            color: @ViewBag.PrimaryColor;
+        }
+
+        .shop-public .search-box {
+            background-color: @ViewBag.CardBackground;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+            .shop-public .search-box input {
+                background-color: @ViewBag.BodyBackground;
+                border: 1px solid #dee2e6;
+                color: @ViewBag.MainText;
+            }
+
+                .shop-public .search-box input::placeholder {
+                    color: @ViewBag.SecondaryColor;
+                }
+</style>
+
+<div class="shop-public">
+    <div class="shop-header">
+        <div class="overlay"></div>
+        <div class="container header-content">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    @if (!string.IsNullOrEmpty(master?.LogoPath))
+                    {
+                        <img src="@master.LogoPath" alt="@master.ShopName" class="shop-logo">
+                    }
+                    <h1>@master?.ShopName</h1>
+                    <p class="lead">@master?.ShopDescription</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a asp-controller="Cart" asp-action="Index" class="btn-custom">🛒 Корзина</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="search-box">
+            <form asp-action="MasterShop" asp-route-masterId="@(master?.Id)" method="get" class="row g-2">
+                <div class="col-md-10">
+                    <input type="text" name="searchString" value="@ViewBag.SearchString"
+                           class="form-control" placeholder="🔍 Поиск товаров по названию или описанию..." />
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn-custom w-100">Найти</button>
+                </div>
+            </form>
+            @if (!string.IsNullOrEmpty(ViewBag.SearchString))
+            {
+                <p class="mt-2 text-muted">Результаты поиска: <strong>"@ViewBag.SearchString"</strong></p>
+            }
+        </div>
+    </div>
+
+    <div class="body-section">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card-custom p-4">
+                        <h3>О мастере</h3>
+                        <p>@master?.AboutText</p>
+                        <p><small> @master?.Email |  @master?.Phone</small></p>
+                        @if (!string.IsNullOrEmpty(master?.VkLink))
+                        {
+                            <a href="@master.VkLink" target="_blank" class="btn-custom btn-sm">ВКонтакте</a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="mb-4">Наши товары</h2>
+
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info">
+                    В этом магазине пока нет товаров.
+                </div>
+            }
+            else
+            {
+                <div class="row">
+                    @foreach (var product in Model)
+                    {
+                        <div class="col-md-4 mb-4">
+                            <div class="card-custom p-3">
+                                @if (!string.IsNullOrEmpty(product.ImagePath))
+                                {
+                                    <img src="@product.ImagePath" class="card-img-top" alt="@product.Name" style="height: 200px; object-fit: cover; border-radius: 4px;">
+                                }
+                                else
+                                {
+                                    <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px; border-radius: 4px;">
+                                        <span class="text-muted">Нет фото</span>
+                                    </div>
+                                }
+                                <div class="card-body p-3">
+                                    <h5 class="card-title">@product.Name</h5>
+                                    <p class="card-text text-muted">@(product.Description?.Length > 100 ? product.Description.Substring(0, 100) + "..." : product.Description)</p>
+                                    <p class="shop-price">@product.Price.ToString("C")</p>
+                                    <p class="card-text small text-muted">В наличии: @product.Stock шт.</p>
+                                </div>
+                                <div class="card-footer bg-transparent border-0">
+                                    <a asp-controller="Shop" asp-action="ProductDetails" asp-route-id="@product.Id" class="btn-custom">Подробнее</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="shop-footer">
+        <div class="container text-center">
+            <p>© @DateTime.Now.Year @master?.ShopName</p>
+            <p><small> @master?.Email |  @master?.Phone</small></p>
+            @if (!string.IsNullOrEmpty(master?.VkLink))
+            {
+                <p><small><a href="@master.VkLink" target="_blank">ВКонтакте</a></small></p>
+            }
+        </div>
+    </div>
+</div>

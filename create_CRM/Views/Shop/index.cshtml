@@ -1,0 +1,36 @@
+﻿@model List<create_CRM.Models.Master>
+
+@{
+    ViewData["Title"] = "Магазины мастеров";
+}
+
+<div class="container">
+    <h1 class="mb-4">Магазины мастеров</h1>
+
+    <div class="row">
+        @foreach (var master in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    @if (!string.IsNullOrEmpty(master.LogoPath))
+                    {
+                        <img src="@master.LogoPath" class="card-img-top" alt="@master.ShopName" style="height: 150px; object-fit: contain; padding: 20px;">
+                    }
+                    else
+                    {
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 150px;">
+                            <span class="text-muted">🛍️</span>
+                        </div>
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@master.ShopName</h5>
+                        <p class="card-text text-muted">@master.AboutText</p>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a asp-action="MasterShop" asp-route-masterId="@master.Id" class="btn btn-primary">Перейти в магазин</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

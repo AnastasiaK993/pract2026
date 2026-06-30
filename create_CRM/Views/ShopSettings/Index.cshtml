@@ -1,0 +1,120 @@
+﻿@model create_CRM.Models.ShopSettingsViewModel
+
+@{
+    ViewData["Title"] = "Настройки магазина";
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Настройки магазина</h1>
+        <div>
+            <a asp-action="Preview" class="btn btn-outline-info">👁️ Предпросмотр</a>
+            @if (Model.IsPublished)
+            {
+                <form asp-action="Unpublish" method="post" style="display: inline;">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-warning">Снять с публикации</button>
+                </form>
+            }
+            else
+            {
+                <form asp-action="Publish" method="post" style="display: inline;">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-success">🚀 Опубликовать</button>
+                </form>
+            }
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model.IsPublished)
+    {
+        <div class="alert alert-success mt-3">
+            <h4> Ваш магазин опубликован!</h4>
+            <a asp-controller="Shop" asp-action="MasterShop" asp-route-masterId="@ViewBag.MasterId" target="_blank" class="btn btn-success">🔗 Открыть магазин</a>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-8">
+            <form asp-action="Update" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+               
+                <input type="hidden" asp-for="LogoPath" />
+                <input type="hidden" asp-for="BannerImagePath" />
+
+                <div class="card mb-3">
+                    <div class="card-header"><strong>Основная информация</strong></div>
+                    <div class="card-body">
+                        <div class="form-group mb-3">
+                            <label asp-for="ShopName" class="control-label"></label>
+                            <input asp-for="ShopName" class="form-control" />
+                            <span asp-validation-for="ShopName" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="ShopDescription" class="control-label"></label>
+                            <textarea asp-for="ShopDescription" class="form-control" rows="2"></textarea>
+                            <span asp-validation-for="ShopDescription" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="AboutText" class="control-label"></label>
+                            <textarea asp-for="AboutText" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="AboutText" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+
+               
+            </form>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header"><strong>Статус</strong></div>
+                <div class="card-body text-center">
+                    @if (Model.IsPublished)
+                    {
+                        <div class="alert alert-success"><h4> Опубликован</h4></div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning"><h4> Не опубликован</h4></div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('saveButton').addEventListener('click', function(e) {
+            this.textContent = ' Сохранение';
+            this.disabled = true;
+            setTimeout(() => {
+                this.textContent = ' СОХРАНИТЬ ВСЕ НАСТРОЙКИ';
+                this.disabled = false;
+            }, 5000);
+        });
+    </script>
+}

@@ -1,0 +1,119 @@
+﻿@model create_CRM.Models.OrderEditViewModel
+
+@{
+    ViewData["Title"] = $"Редактирование заявки №{Model.OrderId}";
+    var products = ViewBag.Products as List<create_CRM.Models.Product> ?? new List<create_CRM.Models.Product>();
+}
+
+<div class="container">
+    <h1>Редактирование заявки №@Model.OrderId</h1>
+    <hr />
+
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="OrderId" />
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <h4>Информация о клиенте</h4>
+
+                <div class="form-group mb-3">
+                    <label asp-for="CustomerName" class="control-label"></label>
+                    <input asp-for="CustomerName" class="form-control" />
+                    <span asp-validation-for="CustomerName" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="CustomerEmail" class="control-label"></label>
+                    <input asp-for="CustomerEmail" class="form-control" />
+                    <span asp-validation-for="CustomerEmail" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="CustomerPhone" class="control-label"></label>
+                    <input asp-for="CustomerPhone" class="form-control" />
+                    <span asp-validation-for="CustomerPhone" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="DeliveryAddress" class="control-label"></label>
+                    <textarea asp-for="DeliveryAddress" class="form-control" rows="2"></textarea>
+                    <span asp-validation-for="DeliveryAddress" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="Comment" class="control-label"></label>
+                    <textarea asp-for="Comment" class="form-control" rows="2"></textarea>
+                    <span asp-validation-for="Comment" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="Status" class="control-label"></label>
+                    <select asp-for="Status" class="form-select">
+                        <option value="Новый">Новый</option>
+                        <option value="В работе">В работе</option>
+                        <option value="Доставлен">Доставлен</option>
+                        <option value="Завершён">Завершён</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <h4>Товары</h4>
+                <div class="alert alert-info">
+                    <small>Выберите товары и укажите количество</small>
+                </div>
+
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Товар</th>
+                            <th>Цена</th>
+                            <th>Кол-во</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Math.Max(products.Count, 1); i++)
+                        {
+                            if (i < products.Count)
+                            {
+                                var product = products[i];
+                                var existingItem = Model.OrderItems.FirstOrDefault(oi => oi.ProductId == product.Id);
+                                <tr>
+                                    <td>@product.Name</td>
+                                    <td>@product.Price.ToString("C")</td>
+                                    <td>
+                                        <input type="number" name="OrderItems[@i].Quantity"
+                                               value="@(existingItem?.Quantity ?? 0)" min="0" max="999"
+                                               class="form-control" style="width: 80px;" />
+                                        <input type="hidden" name="OrderItems[@i].ProductId" value="@product.Id" />
+                                        <input type="hidden" name="OrderItems[@i].ProductName" value="@product.Name" />
+                                        <input type="hidden" name="OrderItems[@i].Price" value="@product.Price" />
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-muted">Нет доступных товаров</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+            <a asp-action="Details" asp-route-id="@Model.OrderId" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

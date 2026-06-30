@@ -1,0 +1,193 @@
+﻿@model create_CRM.Models.Customer
+
+@{
+    ViewData["Title"] = Model.Name;
+    var activeOrders = ViewBag.ActiveOrders as List<create_CRM.Models.Order> ?? new List<create_CRM.Models.Order>();
+    var completedOrders = ViewBag.CompletedOrders as List<create_CRM.Models.Order> ?? new List<create_CRM.Models.Order>();
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Карточка клиента</h1>
+        <div>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">✏️ Редактировать</a>
+            <a asp-action="Index" class="btn btn-secondary">← Назад</a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <strong>Основная информация</strong>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">ФИО:</div>
+                        <div class="col-md-9">@Model.Name</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">Email:</div>
+                        <div class="col-md-9">@Model.Email</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">Телефон:</div>
+                        <div class="col-md-9">@Model.Phone</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">Адрес:</div>
+                        <div class="col-md-9">@(string.IsNullOrEmpty(Model.Address) ? "Не указан" : Model.Address)</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">Комментарий:</div>
+                        <div class="col-md-9">@(string.IsNullOrEmpty(Model.Comment) ? "Нет" : Model.Comment)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <strong>Статистика</strong>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-2">
+                        <div class="col-md-6 fw-bold">Всего заказов:</div>
+                        <div class="col-md-6">@Model.TotalOrdersCount</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-6 fw-bold">Общая сумма покупок:</div>
+                        <div class="col-md-6">@Model.TotalSpent.ToString("C")</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-6 fw-bold">Первый заказ:</div>
+                        <div class="col-md-6">@Model.FirstOrderDate.ToString("dd.MM.yyyy")</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-6 fw-bold">Последний заказ:</div>
+                        <div class="col-md-6">
+                            @if (Model.LastOrderDate.HasValue)
+                            {
+                                @Model.LastOrderDate.Value.ToString("dd.MM.yyyy")
+                            }
+                            else
+                            {
+                                <span class="text-muted">нет заказов</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <strong>Активные сделки (@activeOrders.Count)</strong>
+        </div>
+        <div class="card-body">
+            @if (!activeOrders.Any())
+            {
+                <p class="text-muted">Нет активных заказов.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>№</th>
+                                <th>Дата</th>
+                                <th>Сумма</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in activeOrders)
+                            {
+                                <tr>
+                                    <td>@order.Id</td>
+                                    <td>@order.CreatedAt.ToString("dd.MM.yyyy")</td>
+                                    <td>@order.TotalAmount.ToString("C")</td>
+                                    <td>
+                                        <span class="badge @(order.Status switch
+                                              {
+                                                  "Новый" => "bg-primary",
+                                                  "В работе" => "bg-warning",
+                                                  "Доставлен" => "bg-info",
+                                                  "Завершён" => "bg-success",
+                                                  _ => "bg-secondary"
+                                              })">@order.Status</span>
+                                    </td>
+                                    <td>
+                                        <a asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-outline-info">Подробнее</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <strong>Завершённые сделки (@completedOrders.Count)</strong>
+        </div>
+        <div class="card-body">
+            @if (!completedOrders.Any())
+            {
+                <p class="text-muted">Нет завершённых заказов.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>№</th>
+                                <th>Дата</th>
+                                <th>Сумма</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in completedOrders)
+                            {
+                                <tr>
+                                    <td>@order.Id</td>
+                                    <td>@order.CreatedAt.ToString("dd.MM.yyyy")</td>
+                                    <td>@order.TotalAmount.ToString("C")</td>
+                                    <td>
+                                        <span class="badge bg-secondary">@order.Status</span>
+                                    </td>
+                                    <td>
+                                        <a asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-outline-info">Подробнее</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

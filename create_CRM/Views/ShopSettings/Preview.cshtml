@@ -1,0 +1,764 @@
+﻿@using create_CRM.Models
+@model List<create_CRM.Models.Product>
+
+@{
+    var master = ViewBag.Master as create_CRM.Models.Master;
+    ViewData["Title"] = $"Предпросмотр: {master?.ShopName}";
+}
+
+<style>
+    .edit-mode .editable {
+        outline: 2px dashed transparent;
+        transition: outline 0.3s;
+        cursor: pointer;
+    }
+
+        .edit-mode .editable:hover {
+            outline: 2px dashed #0d6efd;
+        }
+
+        .edit-mode .editable.active {
+            outline: 3px solid #0d6efd;
+            background: rgba(13, 110, 253, 0.05);
+        }
+
+        .edit-mode .editable .edit-hint {
+            display: none;
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0d6efd;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .edit-mode .editable:hover .edit-hint {
+            display: block;
+        }
+
+    .edit-mode .editable {
+        position: relative;
+    }
+
+    .design-panel {
+        position: fixed;
+        right: -400px;
+        top: 0;
+        width: 380px;
+        height: 100vh;
+        background: white;
+        box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+        transition: right 0.3s ease;
+        z-index: 9999;
+        padding: 20px;
+        overflow-y: auto;
+    }
+
+        .design-panel.open {
+            right: 0;
+        }
+
+        .design-panel .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+            .design-panel .panel-header h5 {
+                margin: 0;
+            }
+
+        .design-panel .color-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+            .design-panel .color-input input[type="color"] {
+                width: 50px;
+                height: 40px;
+                border: 1px solid #dee2e6;
+                border-radius: 4px;
+                padding: 2px;
+            }
+
+            .design-panel .color-input input[type="text"] {
+                flex: 1;
+            }
+
+        .design-panel .btn-close-panel {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            font-size: 24px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: #6c757d;
+        }
+
+    .toggle-edit-btn {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        z-index: 9998;
+        padding: 12px 24px;
+        border-radius: 50px;
+        font-weight: 600;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+        .toggle-edit-btn.edit-mode-btn {
+            background: #0d6efd;
+            color: white;
+            border: none;
+        }
+
+        .toggle-edit-btn.view-mode-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+        }
+
+        .toggle-edit-btn:hover {
+            transform: scale(1.05);
+            transition: transform 0.2s;
+        }
+
+    .shop-preview {
+        font-family: '@ViewBag.FontFamily', sans-serif;
+        background-color: @ViewBag.BodyBackground;
+        min-height: 100vh;
+        color: @ViewBag.MainText;
+    }
+
+        .shop-preview p, .shop-preview h1, .shop-preview h2, .shop-preview h3,
+        .shop-preview .card-text, .shop-preview .lead, .shop-preview .card-title,
+        .shop-preview .text-muted {
+            color: @ViewBag.MainText;
+        }
+
+        .shop-preview .shop-header {
+            background-color: @ViewBag.HeaderBackground;
+            color: @ViewBag.HeaderTextColor;
+            padding: 40px 0;
+        }
+
+            .shop-preview .shop-header h1 {
+                color: @ViewBag.HeaderTextColor;
+            }
+
+            .shop-preview .shop-header .lead {
+                color: @ViewBag.HeaderTextColor;
+            }
+
+        .shop-preview .body-section {
+            padding: 20px 0;
+        }
+
+        .shop-preview .card-custom {
+            background-color: @ViewBag.CardBackground;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            transition: transform 0.2s;
+            color: @ViewBag.MainText;
+        }
+
+            .shop-preview .card-custom .card-title {
+                color: @ViewBag.MainText;
+            }
+
+            .shop-preview .card-custom .card-text {
+                color: @ViewBag.MainText;
+            }
+
+            .shop-preview .card-custom .text-muted {
+                color: #6c757d;
+            }
+
+        .shop-preview .btn-custom {
+            background-color: @ViewBag.ButtonBackground;
+            color: @ViewBag.ButtonTextColor;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+            .shop-preview .btn-custom:hover {
+                filter: brightness(0.9);
+            }
+
+        .shop-preview .shop-banner {
+            width: 100%;
+            height: @ViewBag.BannerHeight;
+            object-fit: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            border-radius: 8px;
+        }
+
+        .shop-preview .shop-footer {
+            background-color: @ViewBag.FooterBackground;
+            color: @ViewBag.FooterTextColor;
+            padding: 20px 0;
+            min-height: @ViewBag.FooterHeight;
+        }
+
+            .shop-preview .shop-footer p {
+                color: @ViewBag.FooterTextColor;
+            }
+
+            .shop-preview .shop-footer small {
+                color: @ViewBag.FooterTextColor;
+            }
+
+            .shop-preview .shop-footer a {
+                color: @ViewBag.FooterTextColor;
+            }
+
+        .shop-preview .shop-price {
+            color: @ViewBag.PrimaryColor;
+            font-weight: bold;
+        }
+</style>
+
+<div id="shopPreview" class="shop-preview @(ViewBag.EditMode == true ? "edit-mode" : "")">
+
+    <div class="shop-header editable" data-style="HeaderBackground" data-text-style="HeaderTextColor" style="
+        background-image: url('@(string.IsNullOrEmpty(master?.BannerImagePath) ? "" : master.BannerImagePath)');
+        background-size: cover;
+        background-position: center center;
+        background-repeat: no-repeat;
+        background-color: @ViewBag.HeaderBackground;
+        min-height: 260px;
+        display: flex;
+        align-items: center;
+        position: relative;
+        ">
+        <div style="
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.45);
+        z-index: 1;
+        "></div>
+
+        <div class="container" style="position: relative; z-index: 2; width: 100%;">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    @if (!string.IsNullOrEmpty(master?.LogoPath))
+                    {
+                        <img src="@master.LogoPath" alt="@master.ShopName" style="max-height: 80px; margin-bottom: 10px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));">
+                    }
+                    <h1 style="color: white; text-shadow: 0 2px 8px rgba(0,0,0,0.6);">@master?.ShopName</h1>
+                    <p class="lead" style="color: rgba(255,255,255,0.92); text-shadow: 0 2px 4px rgba(0,0,0,0.4);">@master?.ShopDescription</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a asp-controller="Cart" asp-action="Index" class="btn btn-custom" style="
+                    background-color: @ViewBag.ButtonBackground;
+                    color: @ViewBag.ButtonTextColor;
+                    border: none;
+                    padding: 10px 25px;
+                    border-radius: 6px;
+                    text-decoration: none;
+                    display: inline-block;
+                    font-weight: 600;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+                    "> Корзина</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="body-section editable" data-style="BodyBackground" data-text-style="BodyTextColor">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card-custom p-4">
+                        <h3>О мастере</h3>
+                        <p>@master?.AboutText</p>
+                        <p><small> @master?.Email |  @master?.Phone</small></p>
+                        @if (!string.IsNullOrEmpty(master?.VkLink))
+                        {
+                            <a href="@master.VkLink" target="_blank" class="btn btn-custom btn-sm">ВКонтакте</a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="mb-4">Наши товары</h2>
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info">В магазине пока нет товаров.</div>
+            }
+            else
+            {
+                <div class="row">
+                    @foreach (var product in Model)
+                    {
+                        <div class="col-md-4 mb-4">
+                            <div class="card-custom p-3 editable" data-style="CardBackground" data-text-style="CardTextColor">
+                                @if (!string.IsNullOrEmpty(product.ImagePath))
+                                {
+                                    <img src="@product.ImagePath" class="card-img-top" alt="@product.Name" style="height: 200px; object-fit: cover; border-radius: 4px;">
+                                }
+                                else
+                                {
+                                    <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px; border-radius: 4px;">
+                                        <span class="text-muted">Нет фото</span>
+                                    </div>
+                                }
+                                <div class="card-body">
+                                    <h5 class="card-title">@product.Name</h5>
+                                    <p class="card-text text-muted">@(product.Description?.Length > 100 ? product.Description.Substring(0, 100) + "..." : product.Description)</p>
+                                    <p class="card-text fw-bold shop-price">@product.Price.ToString("C")</p>
+                                    <p class="card-text small">В наличии: @product.Stock шт.</p>
+                                </div>
+                                <div class="card-footer bg-transparent">
+                                    <button class="btn btn-custom">Подробнее</button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="shop-footer editable" data-style="FooterBackground" data-text-style="FooterTextColor" data-height="FooterHeight">
+        <div class="container text-center">
+            <p>© @DateTime.Now.Year @master?.ShopName</p>
+            <p><small> @master?.Email |  @master?.Phone</small></p>
+            @if (!string.IsNullOrEmpty(master?.VkLink))
+            {
+                <p><small><a href="@master.VkLink" target="_blank">ВКонтакте</a></small></p>
+            }
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <div class="card mb-3">
+            <div class="card-header"><strong>Выбор темы</strong></div>
+            <div class="card-body">
+                <div class="row">
+                    @{
+                        var templates = new[]
+                        {
+                            new { Id = "light", Name = " Светлая" },
+                            new { Id = "dark", Name = " Тёмная" },
+                            new { Id = "custom", Name = " Своя настройка" }
+                        };
+                    }
+                    @foreach (var template in templates)
+                    {
+                        var isSelected = master?.SelectedTemplate == template.Id;
+                        <div class="col-md-4 mb-3">
+                            <form asp-action="ApplyTemplate" method="post" style="display: inline;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="templateId" value="@template.Id" />
+                                <button type="submit" class="btn @(isSelected ? "btn-primary" : "btn-outline-secondary") w-100">
+                                    @template.Name
+                                    @if (isSelected)
+                                    {
+                                        <span>✅</span>
+                                    }
+                                </button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+                <div class="card-header"><strong>Основная информация (Проверка)</strong></div>
+                <div class="card-body">
+                    <form asp-action="Update" method="post" id="mainForm">
+                        @Html.AntiForgeryToken()
+
+                        <div class="form-group mb-3">
+                            <label class="control-label">Название магазина</label>
+                            <input type="text" name="ShopName" class="form-control" value="@master?.ShopName" />
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="control-label">Описание магазина</label>
+                            <textarea name="ShopDescription" class="form-control" rows="2">@master?.ShopDescription</textarea>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="control-label">О мастере</label>
+                            <textarea name="AboutText" class="form-control" rows="3">@master?.AboutText</textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Логотип (URL)</label>
+                                    <input type="text" name="LogoPath" class="form-control" value="@master?.LogoPath" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Баннер (URL)</label>
+                                    <input type="text" name="BannerImagePath" class="form-control" value="@master?.BannerImagePath" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary mt-3">💾 СОХРАНИТЬ ВСЕ НАСТРОЙКИ</button>
+               
+           
+                </form>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header"><strong>Дизайн</strong></div>
+            <div class="card-body">
+                <form asp-action="Update" method="post" id="colorForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="ShopName" value="@master?.ShopName" />
+                    <input type="hidden" name="ShopDescription" value="@master?.ShopDescription" />
+                    <input type="hidden" name="AboutText" value="@master?.AboutText" />
+                    
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label>Цвет фона</label>
+                                <input type="color" name="BodyBackground" class="form-control" value="@master?.BodyBackground" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label>Цвет шапки</label>
+                                <input type="color" name="HeaderBackground" class="form-control" value="@master?.HeaderBackground" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label>Цвет основного текста</label>
+                                <input type="color" name="MainText" class="form-control" value="@master?.MainText" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label>Цвет кнопок</label>
+                                <input type="color" name="PrimaryColor" class="form-control" value="@master?.PrimaryColor" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label>Цвет карточек</label>
+                                <input type="color" name="CardBackground" class="form-control" value="@master?.CardBackground" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label>Цвет текста шапки</label>
+                                <input type="color" name="HeaderTextColor" class="form-control" value="@master?.HeaderTextColor" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label>Цвет кнопок</label>
+                                <input type="color" name="ButtonBackground" class="form-control" value="@master?.ButtonBackground" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label>Цвет текста кнопок</label>
+                                <input type="color" name="ButtonTextColor" class="form-control" value="@master?.ButtonTextColor" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label>Цвет подвала</label>
+                                <input type="color" name="FooterBackground" class="form-control" value="@master?.FooterBackground" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label>Цвет текста подвала</label>
+                                <input type="color" name="FooterTextColor" class="form-control" value="@master?.FooterTextColor" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label>Шрифт</label>
+                        <select name="FontFamily" class="form-select">
+                            <option value="Inter" selected="@(master?.FontFamily == "Inter")">Inter</option>
+                            <option value="Montserrat" selected="@(master?.FontFamily == "Montserrat")">Montserrat</option>
+                            <option value="Nunito Sans" selected="@(master?.FontFamily == "Nunito Sans")">Nunito Sans</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label>Высота баннера</label>
+                                <select name="BannerHeight" class="form-select">
+                                    <option value="100px" selected="@(master?.BannerHeight == "100px")">100px</option>
+                                    <option value="200px" selected="@(master?.BannerHeight == "200px")">200px</option>
+                                    <option value="300px" selected="@(master?.BannerHeight == "300px")">300px</option>
+                                    <option value="400px" selected="@(master?.BannerHeight == "400px")">400px</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label>Высота подвала</label>
+                                <select name="FooterHeight" class="form-select">
+                                    <option value="auto" selected="@(master?.FooterHeight == "auto")">Авто</option>
+                                    <option value="100px" selected="@(master?.FooterHeight == "100px")">100px</option>
+                                    <option value="150px" selected="@(master?.FooterHeight == "150px")">150px</option>
+                                    <option value="200px" selected="@(master?.FooterHeight == "200px")">200px</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">💾 СОХРАНИТЬ ДИЗАЙН</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header"><strong>Публикация</strong></div>
+            <div class="card-body">
+                @if (master?.IsPublished == true)
+                {
+                    <div class="alert alert-success"> Магазин опубликован</div>
+                    <form asp-action="Unpublish" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-warning w-100">Снять с публикации</button>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-warning"> Магазин не опубликован</div>
+                    <form asp-action="Publish" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-success w-100">Опубликовать</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="design-panel" id="designPanel">
+    <button class="btn-close-panel" onclick="closePanel()">✕</button>
+    <div class="panel-header">
+        <h5> Настройки</h5>
+        <span id="currentElementName" class="badge bg-secondary">Не выбрано</span>
+    </div>
+    <form id="styleForm">
+        <input type="hidden" id="propertyName" value="">
+        <div class="mb-3">
+            <label class="form-label">Фон</label>
+            <div class="color-input">
+                <input type="color" id="styleColor" />
+                <input type="text" id="styleColorValue" class="form-control" />
+            </div>
+        </div>
+       
+        <button type="button" class="btn btn-primary w-100" onclick="saveStyle()"> Сохранить</button>
+    </form>
+    <hr />
+    <button class="btn btn-outline-secondary w-100" onclick="resetStyle()">↩️ Сбросить</button>
+</div>
+
+<button class="toggle-edit-btn @(ViewBag.EditMode == true ? "edit-mode-btn" : "view-mode-btn")" onclick="toggleEditMode()">
+    @(ViewBag.EditMode == true ? "Режим редактирования включён" : " Включить редактирование")
+</button>
+
+<script>
+    let isEditMode = @(ViewBag.EditMode == true ? "true" : "false");
+
+    function toggleEditMode() {
+        isEditMode = !isEditMode;
+        const preview = document.getElementById('shopPreview');
+        const btn = document.querySelector('.toggle-edit-btn');
+        if (isEditMode) {
+            preview.classList.add('edit-mode');
+            btn.textContent = 'Режим редактирования включён';
+            btn.className = 'toggle-edit-btn edit-mode-btn';
+        } else {
+            preview.classList.remove('edit-mode');
+            btn.textContent = ' Включить редактирование';
+            btn.className = 'toggle-edit-btn view-mode-btn';
+            closePanel();
+        }
+        fetch('/ShopSettings/ToggleEditMode', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ editMode: isEditMode })
+        });
+    }
+
+    function openPanel(element) {
+        if (!isEditMode) return;
+        const panel = document.getElementById('designPanel');
+        panel.classList.add('open');
+        document.querySelectorAll('.editable.active').forEach(el => el.classList.remove('active'));
+        element.classList.add('active');
+        const styleName = element.dataset.style;
+        document.getElementById('propertyName').value = styleName;
+        document.getElementById('currentElementName').textContent = element.tagName + ' ' + (element.className.split(' ')[0] || '');
+        const computedStyle = getComputedStyle(element);
+        const bgColor = computedStyle.backgroundColor;
+        const textColor = computedStyle.color;
+        document.getElementById('styleColor').value = rgbToHex(bgColor);
+        document.getElementById('styleColorValue').value = rgbToHex(bgColor);
+        document.getElementById('styleTextColor').value = rgbToHex(textColor);
+        document.getElementById('styleTextColorValue').value = rgbToHex(textColor);
+    }
+
+    function closePanel() {
+        document.getElementById('designPanel').classList.remove('open');
+        document.querySelectorAll('.editable.active').forEach(el => el.classList.remove('active'));
+    }
+
+    function applyStyle() {
+        const styleName = document.getElementById('propertyName').value;
+        if (!styleName) return;
+        const bgColor = document.getElementById('styleColor').value;
+        const textColor = document.getElementById('styleTextColor').value;
+        const activeEl = document.querySelector('.editable.active');
+        if (activeEl) {
+            if (styleName === 'HeaderBackground' || styleName === 'BodyBackground' || styleName === 'CardBackground' || styleName === 'FooterBackground' || styleName.includes('Background')) {
+                activeEl.style.backgroundColor = bgColor;
+            }
+            if (styleName === 'HeaderTextColor' || styleName === 'MainText' || styleName === 'FooterTextColor' || styleName.includes('Text')) {
+                activeEl.style.color = textColor;
+                activeEl.querySelectorAll('p, h1, h2, h3, .card-text, .lead, .card-title, .text-muted, small').forEach(el => {
+                    el.style.color = textColor;
+                });
+            }
+            if (styleName === 'PrimaryColor') {
+                document.querySelectorAll('.shop-price, .btn-custom').forEach(el => {
+                    el.style.color = bgColor;
+                });
+            }
+        }
+    }
+
+    function saveStyle() {
+        const propertyName = document.getElementById('propertyName').value;
+        if (!propertyName) { alert('Выберите элемент'); return; }
+        const activeEl = document.querySelector('.editable.active');
+        if (!activeEl) { alert('Выберите элемент'); return; }
+
+        let value = '';
+        if (propertyName.includes('Text') || propertyName === 'HeaderTextColor' || propertyName === 'MainText' || propertyName === 'FooterTextColor') {
+            value = document.getElementById('styleTextColor').value;
+        } else if (propertyName === 'FooterHeight' || propertyName === 'BannerHeight') {
+            value = document.getElementById('styleHeight')?.value || '';
+        } else {
+            value = document.getElementById('styleColor').value;
+        }
+
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+        fetch('/ShopSettings/SaveStyle', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': token
+            },
+            body: JSON.stringify({ propertyName: propertyName, value: value })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data && data.success) {
+                alert(' Настройка сохранена! Страница обновится.');
+                location.reload();
+            } else {
+                alert(' Ошибка сохранения');
+            }
+        })
+        .catch(() => alert(' Ошибка соединения'));
+    }
+
+    function resetStyle() {
+        if (confirm('Сбросить настройки?')) location.reload();
+    }
+
+    function rgbToHex(rgb) {
+        const match = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+        if (!match) return '#0d6efd';
+        return '#' + parseInt(match[1]).toString(16).padStart(2,'0') +
+                     parseInt(match[2]).toString(16).padStart(2,'0') +
+                     parseInt(match[3]).toString(16).padStart(2,'0');
+    }
+
+    function uploadImagePreview(type) {
+        const fileInput = type === 'logo' ? document.getElementById('previewLogoFile') : document.getElementById('previewBannerFile');
+        const pathInput = type === 'logo' ? document.getElementById('previewLogoPath') : document.getElementById('previewBannerPath');
+        const file = fileInput.files[0];
+        if (!file) { alert('Выберите файл'); return; }
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('type', type);
+
+        fetch('/ShopSettings/UploadImage', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.path) {
+                pathInput.value = data.path;
+                alert(' Файл загружен! Сохраните настройки.');
+            } else {
+                alert(' Ошибка загрузки');
+            }
+        })
+        .catch(() => alert(' Ошибка соединения'));
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.editable').forEach(el => {
+            el.addEventListener('click', function(e) {
+                if (isEditMode) { e.stopPropagation(); openPanel(this); }
+            });
+        });
+        document.addEventListener('click', function(e) {
+            const panel = document.getElementById('designPanel');
+            if (panel.classList.contains('open') && !panel.contains(e.target) && !e.target.closest('.editable')) {
+                closePanel();
+            }
+        });
+        document.getElementById('styleColor').addEventListener('input', applyStyle);
+        document.getElementById('styleColorValue').addEventListener('input', function() {
+            document.getElementById('styleColor').value = this.value;
+            applyStyle();
+        });
+        document.getElementById('styleTextColor').addEventListener('input', applyStyle);
+        document.getElementById('styleTextColorValue').addEventListener('input', function() {
+            document.getElementById('styleTextColor').value = this.value;
+            applyStyle();
+        });
+    });
+</script>

@@ -1,0 +1,135 @@
+﻿@model create_CRM.Models.Order
+
+@{
+    ViewData["Title"] = $"Заявка №{Model.Id}";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1>Заявка №@Model.Id</h1>
+                <div>
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Редактировать</a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Удалить</a>
+                </div>
+            </div>
+            <p>Создан: @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</p>
+
+            <div class="card mb-3">
+                <div class="card-header"><strong>Статус заявки</strong></div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <span class="badge @(Model.Status switch
+                                  {
+                                      "Новый" => "bg-primary",
+                                      "В работе" => "bg-warning",
+                                      "Доставлен" => "bg-info",
+                                      "Завершён" => "bg-success",
+                                      _ => "bg-secondary"
+                                  })" style="font-size: 1.2rem;">@Model.Status</span>
+                        </div>
+                        <div class="col-md-6">
+                            <form asp-action="ChangeStatus" method="post">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <div class="input-group">
+                                    <select name="newStatus" class="form-select">
+                                        @foreach (var status in new[] { "Новый", "В работе", "Доставлен", "Завершён" })
+                                        {
+                                            <option value="@status" selected="@(Model.Status == status)">@status</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-primary">Изменить</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header"><strong>Товары в заявке</strong></div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Товар</th>
+                                <th>Цена</th>
+                                <th>Количество</th>
+                                <th>Сумма</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderItems)
+                            {
+                                <tr>
+                                    <td>@item.Product?.Name</td>
+                                    <td>@item.PriceAtPurchase.ToString("C")</td>
+                                    <td>@item.Quantity</td>
+                                    <td>@((item.PriceAtPurchase * item.Quantity).ToString("C"))</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="3">Итого:</td>
+                                <td>@Model.TotalAmount.ToString("C")</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><strong>Информация о клиенте</strong></div>
+                <div class="card-body">
+                    <p><strong>ФИО:</strong> @Model.Customer?.Name</p>
+                    <p><strong>Email:</strong> @Model.Customer?.Email</p>
+                    <p><strong>Телефон:</strong> @Model.Customer?.Phone</p>
+                    <p><strong>Адрес доставки:</strong> @Model.DeliveryAddress</p>
+                    <p><strong>Комментарий:</strong> @Model.CustomerComment</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header"><strong>История изменений</strong></div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.StatusHistoryJson))
+                    {
+                        var history = System.Text.Json.JsonSerializer.Deserialize<List<OrderHistoryEntry>>(Model.StatusHistoryJson);
+                        if (history != null && history.Any())
+                        {
+                            <ul class="list-unstyled">
+                                @foreach (var entry in history)
+                                {
+                                    <li class="mb-2">
+                                        <small class="text-muted">@entry.Date.ToString("dd.MM.yyyy HH:mm")</small><br />
+                                        @if (string.IsNullOrEmpty(entry.OldStatus))
+                                        {
+                                            <span>Заявка создана со статусом <strong>@entry.NewStatus</strong></span>
+                                        }
+                                        else
+                                        {
+                                            <span>Статус изменён с <strong>@entry.OldStatus</strong> на <strong>@entry.NewStatus</strong></span>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="text-muted">История пуста</p>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a asp-action="Index" class="btn btn-secondary">Назад к списку заявок</a>
+    </div>
+</div>

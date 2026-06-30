@@ -1,0 +1,101 @@
+﻿@model create_CRM.Models.Product
+
+@{
+    ViewData["Title"] = "Добавить товар";
+}
+
+<div class="container">
+    <h1>Добавить товар</h1>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-8">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="Name" class="control-label">Название товара *</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="Description" class="control-label">Описание</label>
+                    <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label asp-for="Price" class="control-label">Цена *</label>
+                            <input asp-for="Price" class="form-control" type="number" step="0.01" />
+                            <span asp-validation-for="Price" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label asp-for="Stock" class="control-label">Количество в наличии</label>
+                            <input asp-for="Stock" class="form-control" type="number" />
+                            <span asp-validation-for="Stock" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="ImagePath" class="control-label">Ссылка на фото</label>
+                    <input asp-for="ImagePath" class="form-control" placeholder="https или images" />
+                    <span asp-validation-for="ImagePath" class="text-danger"></span>
+                    <small class="form-text text-muted">Можно указать URL картинки или путь к файлу</small>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label asp-for="Materials" class="control-label">Материалы</label>
+                            <input asp-for="Materials" class="form-control" placeholder="Например: дерево, краска" />
+                            <span asp-validation-for="Materials" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label asp-for="Dimensions" class="control-label">Габариты</label>
+                            <input asp-for="Dimensions" class="form-control" placeholder="Например: 20x15x5 см" />
+                            <span asp-validation-for="Dimensions" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="Category" class="control-label">Категория</label>
+                    <input asp-for="Category" class="form-control" placeholder="Посуда, Украшения, Игрушки" />
+                    <span asp-validation-for="Category" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Сохранить товар</button>
+                    <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <strong>Совет</strong>
+                </div>
+                <div class="card-body">
+                    <p>Добавьте фотографии и описание, чтобы покупателям было проще выбрать ваш товар.</p>
+                    <hr />
+                    <p><strong>Обязательные поля:</strong> Название и цена</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

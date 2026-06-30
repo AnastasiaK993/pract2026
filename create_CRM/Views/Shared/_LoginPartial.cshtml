@@ -1,0 +1,20 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+@if (SignInManager.IsSignedIn(User))
+{
+    <div class="text-white">
+        <div class="mb-2">👤 @User.Identity?.Name</div>
+        <form asp-controller="Account" asp-action="Logout" method="post">
+            <button type="submit" class="btn btn-sm btn-outline-light w-100">Выйти</button>
+        </form>
+    </div>
+}
+else
+{
+    <div>
+        <a asp-controller="Account" asp-action="Register" class="btn btn-sm btn-outline-light w-100 mb-1">Регистрация</a>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-light w-100">Вход</a>
+    </div>
+}

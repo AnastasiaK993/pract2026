@@ -1,0 +1,140 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - create_CRM</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;
+700&family=Montserrat:wght@400;500;600;
+700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,500;6..12,600;6..12,
+700&family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;500;600;700&family=Lora:wght@400;500;600;
+700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 170px;
+                height: 100vh;
+                background: #778899;
+                color: white;
+                font-weight:bold;
+                padding: 15px 0;
+                overflow-y: auto;
+                z-index: 1000;
+            }
+
+                .sidebar .brand {
+                    text-align: center;
+                    padding: 10px 0 20px 0;
+                    border-bottom: 1px solid rgba(255,255,255,0.2);
+                    font-size: 20px;
+                    font-weight: bold;
+                }
+
+                    .sidebar .brand a {
+                        color: white;
+                        text-decoration: none;
+                    }
+
+                .sidebar .nav-item {
+                    padding: 0 15px;
+                }
+
+                .sidebar .nav-link {
+                    color: rgba(255,255,255,0.8) !important;
+                    padding: 10px 15px;
+                    border-radius: 6px;
+                    transition: 0.3s;
+                    display: block;
+                    text-decoration: none;
+                }
+
+                    .sidebar .nav-link:hover {
+                        background: rgba(255,255,255,0.15);
+                        color: white !important;
+                    }
+
+                    .sidebar .nav-link.active {
+                        background: rgba(255,255,255,0.2);
+                        color: white !important;
+                    }
+
+                    .sidebar .nav-link i {
+                        margin-right: 10px;
+                    }
+
+                .sidebar .login-partial {
+                    padding: 10px 15px;
+                    border-top: 1px solid rgba(255,255,255,0.2);
+                    margin-top: 10px;
+                }
+
+            .main-content {
+                margin-left: 170px;
+                padding: 20px;
+                min-height: 100vh;
+            }
+
+                .main-content .footer {
+                    margin-left: 170px;
+                }
+
+            .container-fluid {
+                padding: 0;
+            }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="brand">
+            <a asp-area="" asp-controller="Shop" asp-action="Index"> Мастерская</a>
+        </div>
+
+        <ul class="nav flex-column">
+            
+            <li class="nav-item">
+                <a class="nav-link" asp-controller="Shop" asp-action="Index"> Магазины</a>
+            </li>
+
+            @if (User.Identity.IsAuthenticated)
+            {
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Products" asp-action="Index"> Товары</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Orders" asp-action="Index"> Заявки</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Customers" asp-action="Index"> Клиенты</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Profile" asp-action="Index"> Профиль</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="ShopSettings" asp-action="Index"> Магазин</a>
+                </li>
+            }
+
+          
+        </ul>
+
+        <div class="login-partial">
+            <partial name="_LoginPartial" />
+        </div>
+    </div>
+
+    <div class="main-content">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
